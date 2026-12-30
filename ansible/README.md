@@ -109,7 +109,7 @@ ssh-keygen -t ed25519
 # 1. Ansible and the collections
 pipx install --include-deps ansible     # or: sudo apt install ansible
 cd ansible
-ansible-galaxy collection install -r requirements.yml
+ansible-galaxy collection install --no-deps -r requirements.yml   # from GitHub, pinned; not Galaxy
 
 # 2. Copy the project files into the roles
 ./setup-files.sh
@@ -153,7 +153,7 @@ otherwise:
 ```
 ansible/
 ├── site.yml                    # Main playbook
-├── requirements.yml            # Galaxy collections
+├── requirements.yml            # collections, from their git repos (pinned)
 ├── setup-files.sh              # Copies the sources into the roles' files/ directories
 ├── generate-secrets.sh         # Prints fresh values for the secrets
 ├── inventory/

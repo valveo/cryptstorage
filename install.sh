@@ -278,23 +278,24 @@ install_ansible() {
   say "Installing the tools the installation needs..."
   export DEBIAN_FRONTEND=noninteractive
   apt-get -o DPkg::Lock::Timeout=600 update -qq
-  apt-get -o DPkg::Lock::Timeout=600 install -y -qq python3 python3-venv openssl curl ca-certificates iproute2 >/dev/null
+  apt-get -o DPkg::Lock::Timeout=600 install -y -qq python3 python3-venv openssl curl ca-certificates iproute2 git >/dev/null
   if [ ! -x "$TOOLS/venv/bin/ansible-playbook" ]; then
     mkdir -p "$TOOLS"
     python3 -m venv "$TOOLS/venv"
   fi
   # the newest ansible-core of these series that this system's Python supports
-  "$TOOLS/venv/bin/pip" install -q --upgrade 'ansible-core>=2.18,<2.21'
-  # Ansible Galaxy answers 503 now and then for a while: try again before giving up
+  "$TOOLS/venv/bin/pip" install -q --upgrade 'ansible-core>=2.19,<2.21'
+  # The collections come from their git repositories on GitHub, pinned to a commit
+  # (ansible/requirements.yml), not from Ansible Galaxy. git is needed for that.
   local try
-  for try in 1 2 3 4 5; do
+  for try in 1 2 3; do
     ANSIBLE_COLLECTIONS_PATH="$TOOLS/collections" "$TOOLS/venv/bin/ansible-galaxy" collection install \
-      -r "$SRC/ansible/requirements.yml" -p "$TOOLS/collections" >/dev/null && return 0
-    [ "$try" -lt 5 ] || break
-    say "Ansible Galaxy did not answer, trying again in $((try * 20)) seconds..."
+      --no-deps -r "$SRC/ansible/requirements.yml" -p "$TOOLS/collections" >/dev/null && return 0
+    [ "$try" -lt 3 ] || break
+    say "Downloading the Ansible collections failed, trying again in $((try * 20)) seconds..."
     sleep $((try * 20))
   done
-  die "Could not download the Ansible collections from galaxy.ansible.com. Run install.sh again later."
+  die "Could not download the Ansible collections from github.com. Run install.sh again later."
 }
 
 run_playbook() {
