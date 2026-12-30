@@ -1,13 +1,24 @@
 ---
-# requirements.yml - Ansible Galaxy collections
-# Install: ansible-galaxy collection install -r requirements.yml
+# requirements.yml - the Ansible collections the playbook uses
+# Install: ansible-galaxy collection install --no-deps -r requirements.yml
+#
+# Straight from each collection's own git repository, pinned to the commit of a release tag,
+# never from galaxy.ansible.com: Galaxy was breached in December 2026 (uploads from 7 Dec on
+# cannot be trusted) and has been offline since. --no-deps keeps ansible-galaxy from asking
+# Galaxy for dependencies; the one dependency is listed here instead.
+# To update: pick a newer tag, check what changed, put its commit here (git ls-remote --tags).
 
 collections:
-  - name: community.general
-    version: ">=8.0.0"
-  - name: community.docker
-    version: ">=3.0.0"
-  - name: ansible.posix
-    version: ">=1.5.0"
-  - name: community.crypto
-    version: ">=2.0.0"
+  - name: https://github.com/ansible-collections/community.general.git
+    type: git
+    version: cc761228a823927e5e9e85a6d8b0683aa0269ddd   # 14.1.0 (ufw, timezone, locale_gen)
+  - name: https://github.com/ansible-collections/community.docker.git
+    type: git
+    version: ade613b433b4511d918141ad926b88b5c623a207   # 5.4.2 (docker_compose_v2)
+  - name: https://github.com/ansible-collections/ansible.posix.git
+    type: git
+    version: e98d9a0756458be1ac710988498000973889075c   # 2.2.2 (sysctl)
+  # needed by community.general and community.docker
+  - name: https://github.com/ansible-collections/community.library_inventory_filtering.git
+    type: git
+    version: 5f70dd8678885157cb186e8b64382a30cab3e12f   # 1.1.5

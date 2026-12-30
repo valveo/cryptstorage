@@ -5,7 +5,9 @@ After=network.target
 [Service]
 Type=simple
 ExecStart=/usr/bin/python3 {{ install_dir }}/cryptdaemon/daemon.py
-Restart=on-failure
+# always: systemd counts death by SIGHUP/SIGINT/SIGTERM/SIGPIPE as a clean exit, and
+# on-failure left the service down after one (issue #26). systemctl stop still stops it.
+Restart=always
 RestartSec=5
 # Not root: the storage account (also the user of the SFTPGo container), which owns the storage
 # the daemon manages. The extra group lets it hand the socket to the API container.

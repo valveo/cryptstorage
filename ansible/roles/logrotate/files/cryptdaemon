@@ -7,8 +7,10 @@
     # /var/log is root:syslog 0775 on Ubuntu; without su logrotate skips the file
     su root root
     notifempty
-    create 0640 cryptstorage root
-    postrotate
-        systemctl kill -s HUP cryptdaemon || true
-    endscript
+    # copytruncate, not move + create + signal: the service sees this file through a
+    # bind mount (ProtectSystem=strict + ReadWritePaths), which keeps pointing at the
+    # old file after a move, and the daemon (log opened in append mode) and systemd
+    # (StandardError=append:) both keep writing to the same file after a truncate.
+    # A line written during the copy can be lost; no signal is sent (issue #26).
+    copytruncate
 }
