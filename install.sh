@@ -285,8 +285,16 @@ install_ansible() {
   fi
   # the newest ansible-core of these series that this system's Python supports
   "$TOOLS/venv/bin/pip" install -q --upgrade 'ansible-core>=2.18,<2.21'
-  ANSIBLE_COLLECTIONS_PATH="$TOOLS/collections" "$TOOLS/venv/bin/ansible-galaxy" collection install \
-    -r "$SRC/ansible/requirements.yml" -p "$TOOLS/collections" >/dev/null
+  # Ansible Galaxy answers 503 now and then for a while: try again before giving up
+  local try
+  for try in 1 2 3 4 5; do
+    ANSIBLE_COLLECTIONS_PATH="$TOOLS/collections" "$TOOLS/venv/bin/ansible-galaxy" collection install \
+      -r "$SRC/ansible/requirements.yml" -p "$TOOLS/collections" >/dev/null && return 0
+    [ "$try" -lt 5 ] || break
+    say "Ansible Galaxy did not answer, trying again in $((try * 20)) seconds..."
+    sleep $((try * 20))
+  done
+  die "Could not download the Ansible collections from galaxy.ansible.com. Run install.sh again later."
 }
 
 run_playbook() {
