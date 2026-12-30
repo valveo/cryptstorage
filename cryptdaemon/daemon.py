@@ -174,6 +174,16 @@ def cleanup(signum=None, frame=None) -> None:
     sys.exit(0)
 
 
+def on_sighup(signum=None, frame=None) -> None:
+    """
+    SIGHUP: keep running. Python's default action for SIGHUP is to end the
+    process, and systemd counts that as a clean exit, so the service stayed
+    down (issue #26: logrotate used to send it). The log needs no reopening:
+    logrotate uses copytruncate and the file is opened in append mode.
+    """
+    logger.info("SIGHUP received, ignored (the daemon keeps running).")
+
+
 def _socket_gid() -> int | None:
     if not SOCKET_GID:
         return None
@@ -205,6 +215,7 @@ def run() -> None:
     # Register signal handlers for graceful shutdown
     signal.signal(signal.SIGTERM, cleanup)
     signal.signal(signal.SIGINT, cleanup)
+    signal.signal(signal.SIGHUP, on_sighup)
 
     # Load auth key
     try:

@@ -299,7 +299,7 @@ Nginx reverse proxy; obtains the Let's Encrypt certificate
 with Certbot automation.
 
 ### logrotate
-Daily log rotation: `cryptdaemon.log` (14 days) and
+Daily log rotation: `cryptdaemon.log` (14 days, `copytruncate`: the daemon gets no signal) and
 nginx logs (30 days), compressed.
 
 ### verify
