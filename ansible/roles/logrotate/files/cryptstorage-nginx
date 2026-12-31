@@ -1,4 +1,8 @@
+# The distribution's /etc/logrotate.d/nginx already matches
+# /var/log/nginx/*.log. Without ignoreduplicates logrotate stops with
+# "duplicate log entry" and skips this file (logrotate >= 3.21).
 /var/log/nginx/cryptstorage-*.log {
+    ignoreduplicates
     daily
     rotate 30
     compress
