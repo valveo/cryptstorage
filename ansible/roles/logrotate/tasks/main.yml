@@ -22,6 +22,8 @@
     group: root
     mode: '0644'
 
+# Test the whole configuration: a clash with another file in
+# /etc/logrotate.d (e.g. a duplicate log entry) only shows up then.
 - name: Test logrotate config
-  ansible.builtin.command: logrotate --debug /etc/logrotate.d/cryptdaemon
+  ansible.builtin.command: logrotate --debug /etc/logrotate.conf
   changed_when: false
